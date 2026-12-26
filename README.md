@@ -1,40 +1,42 @@
-# OMAR CENTER — عمر سنتر
+# PS4 14.05 WebKit host (fork)
 
-Self-contained static PS4 host. Upload the contents of this directory to the root
-of omarcenter/omarcenter.github.io (main branch). Pages: main / root.
-Launch stays in the portal through a same-origin visible iframe. Loader navigation stays inside it. No external loader redirects.
-The package includes the selected upstream scripts, patch files, and payload.
+**Discord (help / chat / updates): https://discord.gg/vQj4yzU266**
 
-Upstream: https://github.com/GamerHack/GamerHack.github.io
-Pinned source: d290adc45e15d2ce06bd6d0fa5388b5de868c4d2
-Payload: goldhen_2.4b18.12.bin
-Firmware allowlist: 9.00, 9.03, 9.04, 9.50, 9.51, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00, 11.02, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52
+Fork of [mansoor0x/exlpo](https://github.com/mansoor0x/exlpo).
+All exploit code and the original page are by **mansoor0x** (X: [@ZeroMan_1](https://x.com/ZeroMan_1)).
+The GoldHEN payload (`goldhen.bin`) is by **SiSTRo** (GoldHEN 2.4b19.2).
+All credit for the 14.05 chain goes to them.
 
-Changes: shop branding, exact firmware gates, local paths, cache UI and manifests,
-disabled unsupported telemetry POSTs. Exploit primitives and binary bytes were
-not changed. Upstream copyright notices retained; PSFree is AGPL-3.0-or-later.
-Other upstream components retain their respective terms; no new blanket license.
-Full source is provided in this package and intended public repository.
+## Only change in this fork: LOGSOCK blocking connect (speed fix)
 
-Validation: static dependency and manifest resolution, firmware routing with
-stubbed DOM (no exploit execution), ZIP integrity. Not tested on actual PS4.
-Hardware operation and offline-cache behavior still require a console test.
-Do not update console firmware to match this site.
+In `index.html`, right after `X1408S-PARKS`, the page opens a socket and calls a
+blocking `connect()` to the hardcoded address `192.168.0.111:1992`:
 
-## 2026-11-03 integration
+```js
+// before (upstream)
+RW.write8(SADDR+2n,0x07); RW.write8(SADDR+3n,0xc8);              // port 1992
+RW.write8(SADDR+4n,192); RW.write8(SADDR+5n,168); RW.write8(SADDR+6n,0); RW.write8(SADDR+7n,111); // 192.168.0.111
+```
 
-14.00 uses host/ps4-14 from well0nez/afterglow-web at b16964133d47f838817980b7c0c5f35e1f1b6208.
-Only exact 14.00 is routed there; the older firmware routes are preserved.
-The landing page is localized and waits for AppCache, then launches GoldHEN in the embedded frame.
-Kernel scripts, firmware offsets and binary payloads remain byte-identical to upstream.
-UPSTREAM.json records provenance and original SHA256 values.
-GitHub Pages controls HTTP headers; the versioned manifest must be bumped when files change.
-Hardware launch, stability, and offline browser behavior require a real PS4 test.
+On any network where that address does not answer, the `connect()` waits for the
+TCP timeout (minutes). That stalls the chain right after `X1408S-PARKS`, so the
+GoldHEN activation takes minutes instead of seconds.
 
-## Unified PS4 offline cache (2026-11-04)
-The portal and all PS4 runner HTML pages share /offline.appcache. The cache includes
-the root URL, index.html, artwork, local modules, workers, exact query variants and
-payloads. No PS5 files are included. A complete initial online download is required.
-The portal reports actual AppCache progress and blocks launch during cache checks,
-downloads and pending updates. New cached versions require reloading before launch.
-Bump offline.appcache when any cached file changes. Console testing remains required.
+Fix (now): point it to a closed loopback port, so `connect()` fails immediately
+with `ECONNREFUSED` and the chain keeps going with no wait:
+
+```js
+RW.write8(SADDR+2n,0x00); RW.write8(SADDR+3n,0x01);              // port 1
+RW.write8(SADDR+4n,127); RW.write8(SADDR+5n,0); RW.write8(SADDR+6n,0); RW.write8(SADDR+7n,1); // 127.0.0.1
+```
+
+The return value of that `connect()` is not used; the chain later uses fd 3.
+Result: GoldHEN loads much faster (`PARKS -> LOGSOCK -> SETUP -> PREFILL` with no delay).
+
+Tested on PS4 14.05.
+
+## f.ttf
+
+Upstream repository does not include `f.ttf` (it 404s on the original GitHub Pages).
+A copy from the distributed site is added here so the page works when self-hosted.
+If you are the author and want it removed, open an issue.
