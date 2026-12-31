@@ -121,6 +121,7 @@
           notes: document.getElementById("customerNotes").value.trim(),
           items: cart
         });
+        window.StarSFX?.play("checkout");
         window.open(getWhatsAppUrl(message), "_blank", "noopener");
       });
 

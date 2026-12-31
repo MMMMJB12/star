@@ -44,6 +44,7 @@ function removeCartIndex(index) {
   const cart = getCart();
   cart.splice(index, 1);
   saveCart(cart);
+  window.StarSFX?.play("remove");
 }
 
 function changeCartPlatform(index, newPlatform) {
@@ -67,14 +68,11 @@ function normalizeWaPhone(localPhone) {
 }
 
 function buildWhatsAppMessage({ customerName, phone, notes, items }) {
-  const groupBy = (plat) =>
-    items
-      .filter((i) => i.platform === plat)
-      .map((i) => `- ${i.titleEn} (${i.titleAr})`);
-
-  const ps5List = groupBy("PS5");
-  const ps4List = groupBy("PS4");
-  const ps3List = groupBy("PS3");
+  const platformsOrder = ["PS5", "PS4", "PS3"];
+  const totalGB = items.reduce(
+    (sum, i) => sum + (Number(i.sizeGB) || (typeof estimateGameSizeGB === "function" ? estimateGameSizeGB(i, i.platform) : 0)),
+    0
+  );
 
   const lines = [
     "طلب ألعاب جديد 🎮",
@@ -85,12 +83,17 @@ function buildWhatsAppMessage({ customerName, phone, notes, items }) {
   if (phone) lines.push(`رقم الزبون: ${phone}`);
 
   lines.push("الألعاب المطلوبة:");
-  lines.push("🎮 PS5:");
-  lines.push(...(ps5List.length ? ps5List : ["- لا يوجد"]));
-  lines.push("🎮 PS4:");
-  lines.push(...(ps4List.length ? ps4List : ["- لا يوجد"]));
-  lines.push("🎮 PS3:");
-  lines.push(...(ps3List.length ? ps3List : ["- لا يوجد"]));
+  platformsOrder.forEach((plat) => {
+    const platItems = items.filter((i) => i.platform === plat);
+    if (!platItems.length) return;
+    lines.push(`🎮 ${plat}:`);
+    platItems.forEach((i) => {
+      const sz = i.sizeGB || (typeof estimateGameSizeGB === "function" ? estimateGameSizeGB(i, i.platform) : 0);
+      lines.push(`- ${i.titleEn} (${i.titleAr})${sz ? ` [${sz} GB]` : ""}`);
+    });
+  });
+
+  if (totalGB > 0) lines.push(`المجموع التقريبي للحجم: ${Math.round(totalGB)} GB`);
   lines.push(`ملاحظات الزبون: ${notes || "لا توجد"}`);
   lines.push(`اسم المحل: ${STORE_CONFIG.shortArabicName}`);
   lines.push(`رقم واتساب المحل: ${STORE_CONFIG.whatsapp}`);
@@ -236,6 +239,7 @@ addGameToCart = function(gameId, selectedPlatform) {
     sizeGB
   });
   saveCart(cart);
+  window.StarSFX?.play("add");
   return true;
 };
 
