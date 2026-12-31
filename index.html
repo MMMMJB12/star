@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAR GAME CENTER – مركز النجوم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-en">STAR GAME CENTER</span>
+        <span class="brand-ar">مركز النجوم للإلكترونيات</span>
+      </a>
+      <nav class="nav-links">
+        <a class="btn" href="games.html">تصفح الألعاب</a>
+        <a class="btn" href="admin-catalog.html">إدارة JSON</a>
+        <a class="btn btn-primary" href="checkout.html">
+          إكمال الطلب <span class="badge-count" data-cart-count>0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-box">
+        <h1><span class="neon-text">STAR GAME CENTER</span> – مركز النجوم</h1>
+        <p>اختر ألعاب PlayStation 5 وPlayStation 4 وPlayStation 3 بسهولة وأرسل قائمتك مباشرة إلى واتساب المحل لتجهيز جهازك بأسرع وقت.</p>
+        <div class="nav-links">
+          <a class="btn btn-primary" href="games.html">تصفح الألعاب الآن</a>
+          <a class="btn" href="#platforms">الأجهزة المتوفرة</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=32.024126,44.346028" target="_blank" rel="noopener">موقع المحل على الخريطة</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="platforms">
+      <div class="container">
+        <h2 class="section-title">أقسام الألعاب</h2>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-body">
+              <h3>ألعاب PS5</h3>
+              <p class="brand-ar">أحدث إصدارات الجيل الخامس بأداء فائق.</p>
+              <a class="btn btn-primary" href="games.html?platform=PS5">دخول قسم PS5</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <h3>ألعاب PS4</h3>
+              <p class="brand-ar">مكتبة واسعة من الألعاب الحصرية والعالمية.</p>
+              <a class="btn btn-primary" href="games.html?platform=PS4">دخول قسم PS4</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-body">
+              <h3>ألعاب PS3</h3>
+              <p class="brand-ar">كلاسيكيات الجيل الثالث بجاهزية كاملة.</p>
+              <a class="btn btn-primary" href="games.html?platform=PS3">دخول قسم PS3</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">معلومات المحل والتواصل</h2>
+        <div class="card">
+          <div class="card-body">
+            <p><strong>الاسم التجاري:</strong> STAR GAME CENTER — مركز النجوم للإلكترونيات</p>
+            <p><strong>العنوان:</strong> العراق – النجف الأشرف – حي السلام – شارع الأربع شوارع – مقابل مسبح أمواج</p>
+            <p><strong>واتساب:</strong> 07840022295 | <strong>إنستغرام:</strong> @stare_game.1</p>
+            <div class="nav-links">
+              <a class="btn btn-whatsapp" href="https://wa.me/9647840022295" target="_blank" rel="noopener">تواصل واتساب</a>
+              <a class="btn" href="https://www.google.com/maps/search/?api=1&query=32.024126,44.346028" target="_blank" rel="noopener">فتح في Google Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <a class="wa-float" id="floatingWhatsApp" href="https://wa.me/9647840022295" target="_blank" rel="noopener" aria-label="واتساب">WA</a>
+
+  <footer>
+    <div class="container">STAR GAME CENTER – مركز النجوم للإلكترونيات © 2026</div>
+  </footer>
+
+  <script src="js/games-data.js"></script>
+  <script src="js/catalog-manager.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
