@@ -102,10 +102,14 @@
               <div class="brand-ar">${game.titleEn} • ${game.genre}</div>
               <div class="platforms">
                 ${game.platforms.map((p) => `<span class="chip">${p}</span>`).join("")}
+                <span class="size-badge">💾 ${estimateGameSizeGB(game, activePlatform)} GB</span>
               </div>
-              <button class="btn ${isAdded ? "" : "btn-primary"}" type="button" ${isAdded ? "disabled" : ""}>
-                ${isAdded ? "مضافة إلى القائمة ✓" : `إضافة (${activePlatform})`}
-              </button>
+              <div class="card-actions">
+                <button class="btn ${isAdded ? "btn-added" : "btn-primary"}" type="button" data-action="add" ${isAdded ? "disabled" : ""}>
+                  ${isAdded ? "مضافة إلى القائمة ✓" : `إضافة (${activePlatform})`}
+                </button>
+                ${isAdded ? `<button class="btn btn-danger btn-sm" type="button" data-action="remove" title="حذف اللعبة من القائمة">حذف</button>` : ""}
+              </div>
             </div>
           `;
 
@@ -127,23 +131,48 @@
             }
           });
 
-          const btn = card.querySelector("button");
-          btn.addEventListener("click", () => {
-            if (addGameToCart(game.id, activePlatform)) {
-              render();
-            }
-          });
+          const addBtn = card.querySelector('[data-action="add"]');
+          if (addBtn) {
+            addBtn.addEventListener("click", () => {
+              if (addGameToCart(game.id, activePlatform)) {
+                render();
+              }
+            });
+          }
+          const remBtn = card.querySelector('[data-action="remove"]');
+          if (remBtn) {
+            remBtn.addEventListener("click", () => {
+              const idx = cart.findIndex((item) => item.id === game.id && item.platform === activePlatform);
+              if (idx !== -1) {
+                removeCartIndex(idx);
+                render();
+              }
+            });
+          }
 
           gridEl.appendChild(card);
         });
       }
 
-      searchEl.addEventListener("input", render);
+      let searchTimer = null;
+      searchEl.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(render, 120);
+      });
       platformEl.addEventListener("change", render);
       genreEl.addEventListener("change", render);
       render();
     })();
   </script>
+  <button class="sfx-toggle" id="sfxToggle" type="button">🔊 الصوت: شغال</button>
   <script src="js/sfx.js"></script>
+  <script>
+    (() => {
+      const t = document.getElementById("sfxToggle");
+      const sync = () => { if (t && window.StarSFX) t.textContent = window.StarSFX.isMuted() ? "🔇 الصوت: مكتوم" : "🔊 الصوت: شغال"; };
+      sync();
+      t?.addEventListener("click", () => { window.StarSFX?.toggleMute(); sync(); });
+    })();
+  </script>
 </body>
 </html>

@@ -115,3 +115,130 @@ document.addEventListener("DOMContentLoaded", () => {
     waFloat.href = `https://wa.me/${normalizeWaPhone(STORE_CONFIG.whatsapp)}`;
   }
 });
+
+
+// === COMPACT FLOATING STORAGE CALCULATOR ===
+const STORAGE_LIMIT_KEY = "star_storage_limit_gb_v1";
+
+function estimateGameSizeGB(game, platform) {
+  if (typeof game?.sizeGB === "number" && game.sizeGB > 0) return game.sizeGB;
+  const name = String(game?.titleEn || "").toLowerCase();
+  const plat = String(platform || (game?.platforms && game.platforms[0]) || "PS4").toUpperCase();
+
+  // Known big titles
+  if (/red dead redemption 2|call of duty.*(warfare|cold war|vanguard|black ops iii|black ops 6)|gta\s*vi/.test(name)) return 105;
+  if (/the last of us part 2|god of war ragnarok|elden ring|cyberpunk|siperpank|assassins creed valhalla|ghost of tsushima/.test(name)) return 75;
+  if (/gta\s*v|grand theft auto v|spider-man|days gone|horizon zero dawn|fifa|efootball|pes 202|nba 2k|mortal kombat 11|death stranding|uncharted 4|witcher 3/.test(name)) return 52;
+  if (/resident evil|far cry|batman|battlefield|mafia|watch dogs|sekiro|dark souls|detroit|devil may cry|it takes two|crash|sonic|naruto|dragon ball/.test(name)) return 32;
+  if (/minecraft|limbo|inside|cuphead|unravel|rayman|stray|among/.test(name)) return 6;
+
+  // Fallback by platform
+  if (plat === "PS3") return 11;
+  if (plat === "PS5") return 48;
+  return 28;
+}
+
+function getStorageLimitGB() {
+  const val = parseFloat(localStorage.getItem(STORAGE_LIMIT_KEY) || "500");
+  return Number.isFinite(val) && val > 0 ? val : 500;
+}
+
+function setStorageLimitGB(gb) {
+  const num = Math.max(50, Math.min(8000, parseFloat(gb) || 500));
+  localStorage.setItem(STORAGE_LIMIT_KEY, String(num));
+  updateFloatingStorageBar();
+}
+
+function getCartTotalSizeGB() {
+  return getCart().reduce((sum, item) => sum + (Number(item.sizeGB) || estimateGameSizeGB(item, item.platform)), 0);
+}
+
+function updateFloatingStorageBar() {
+  const bar = document.getElementById("storageFloatBar");
+  if (!bar) return;
+  const cart = getCart();
+  const used = getCartTotalSizeGB();
+  const limit = getStorageLimitGB();
+  const remain = Math.max(0, limit - used);
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  const over = used > limit;
+
+  bar.classList.toggle("is-over", over);
+  bar.querySelector("[data-sf-count]").textContent = String(cart.length);
+  bar.querySelector("[data-sf-used]").textContent = `${Math.round(used)} GB`;
+  bar.querySelector("[data-sf-remain]").textContent = over ? `تجاوز ${Math.round(used - limit)} GB` : `متبقي ${Math.round(remain)} GB`;
+  bar.querySelector("[data-sf-fill]").style.width = `${pct}%`;
+
+  const sel = bar.querySelector("[data-sf-limit]");
+  if (sel && String(sel.value) !== String(limit)) sel.value = String(limit);
+}
+
+function mountFloatingStorageBar() {
+  if (document.getElementById("storageFloatBar")) return;
+  const bar = document.createElement("aside");
+  bar.id = "storageFloatBar";
+  bar.className = "storage-float-bar";
+  bar.innerHTML = `
+    <div class="sf-main">
+      <div class="sf-row">
+        <span class="sf-title">💾 الذاكرة (<b data-sf-count>0</b>)</span>
+        <span class="sf-used" data-sf-used>0 GB</span>
+        <span class="sf-sep">/</span>
+        <select class="sf-limit" data-sf-limit aria-label="حجم الهارد">
+          <option value="250">250 GB</option>
+          <option value="500">500 GB</option>
+          <option value="1000">1 TB</option>
+          <option value="2000">2 TB</option>
+        </select>
+        <span class="sf-remain" data-sf-remain>متبقي 500 GB</span>
+      </div>
+      <div class="sf-track"><div class="sf-fill" data-sf-fill style="width:0%"></div></div>
+    </div>
+    <button type="button" class="sf-toggle" aria-label="تصغير أو تكبير">−</button>
+  `;
+  document.body.appendChild(bar);
+
+  const sel = bar.querySelector("[data-sf-limit]");
+  sel.addEventListener("change", () => setStorageLimitGB(sel.value));
+
+  const toggleBtn = bar.querySelector(".sf-toggle");
+  toggleBtn.addEventListener("click", () => {
+    const collapsed = bar.classList.toggle("is-collapsed");
+    toggleBtn.textContent = collapsed ? "💾" : "−";
+  });
+
+  updateFloatingStorageBar();
+}
+
+// Hook into existing cart save + DOMContentLoaded
+const _origSaveCart = saveCart;
+saveCart = function(items) {
+  _origSaveCart(items);
+  updateFloatingStorageBar();
+};
+
+const _origAddGameToCart = addGameToCart;
+addGameToCart = function(gameId, selectedPlatform) {
+  const catalog = getCatalogItems();
+  const game = catalog.find((g) => g.id === gameId);
+  if (!game) return false;
+  const platform = selectedPlatform || game.platforms[0] || "PS4";
+  const cart = getCart();
+  const exists = cart.some((item) => item.id === game.id && item.platform === platform);
+  if (exists) return false;
+  const sizeGB = estimateGameSizeGB(game, platform);
+  cart.push({
+    id: game.id,
+    titleEn: game.titleEn,
+    titleAr: game.titleAr,
+    genre: game.genre,
+    platform,
+    sizeGB
+  });
+  saveCart(cart);
+  return true;
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  mountFloatingStorageBar();
+});

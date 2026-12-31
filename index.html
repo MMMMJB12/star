@@ -27,31 +27,46 @@
   <main>
     <section class="hero">
       <div class="container hero-box">
-        <h1><span class="neon-text">STAR GAME CENTER</span> – مركز النجوم</h1>
-        <p>اختر ألعاب PlayStation 5 وPlayStation 4 وPlayStation 3 بسهولة وأرسل قائمتك مباشرة إلى واتساب المحل لتجهيز جهازك بأسرع وقت.</p>
+        <h1><span class="neon-text">STAR GAME CENTER</span> – عالم البلايستيشن</h1>
+        <p>أقوى مكتبة ألعاب PlayStation 5 وPlayStation 4 وPlayStation 3 في النجف الأشرف — اختر ألعابك بضغطة واحدة وأرسل قائمتك مباشرة إلى واتساب المحل.</p>
         <div class="nav-links">
-          <a class="btn btn-primary" href="games.html">تصفح الألعاب الآن</a>
-          <a class="btn" href="#platforms">الأجهزة المتوفرة</a>
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=32.024126,44.346028" target="_blank" rel="noopener">موقع المحل على الخريطة</a>
+          <a class="btn btn-primary" data-sfx="click" href="games.html">ابدأ اختيار الألعاب الآن</a>
+          <a class="btn" href="games.html?platform=PS5">ألعاب PS5</a>
+          <a class="btn" href="games.html?platform=PS4">ألعاب PS4</a>
+          <a class="btn" href="games.html?platform=PS3">ألعاب PS3</a>
         </div>
+
+        <div class="showcase-strip">
+          <div class="stat-pill"><strong>+400 لعبة</strong><span>مكتبة جاهزة للتحميل</span></div>
+          <div class="stat-pill"><strong>PS5 / PS4 / PS3</strong><span>تحديثات وتعريب مستمر</span></div>
+          <div class="stat-pill"><strong>طلب فوري</strong><span>إرسال مباشر عبر واتساب</span></div>
+          <div class="stat-pill"><strong>النجف – حي السلام</strong><span>مقابل مسبح أمواج</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">أبرز الألعاب المختارة للزبائن</h2>
+        <div id="featuredGames" class="featured-row"></div>
       </div>
     </section>
 
     <section class="section" id="platforms">
       <div class="container">
-        <h2 class="section-title">أقسام الألعاب</h2>
+        <h2 class="section-title">أقسام الأجهزة</h2>
         <div class="grid-3">
           <article class="card">
             <div class="card-body">
               <h3>ألعاب PS5</h3>
-              <p class="brand-ar">أحدث إصدارات الجيل الخامس بأداء فائق.</p>
+              <p class="brand-ar">أحدث الإصدارات وأقوى العناوين الحصرية.</p>
               <a class="btn btn-primary" href="games.html?platform=PS5">دخول قسم PS5</a>
             </div>
           </article>
           <article class="card">
             <div class="card-body">
               <h3>ألعاب PS4</h3>
-              <p class="brand-ar">مكتبة واسعة من الألعاب الحصرية والعالمية.</p>
+              <p class="brand-ar">أكبر تشكيلة ألعاب معربة ومحدثة.</p>
               <a class="btn btn-primary" href="games.html?platform=PS4">دخول قسم PS4</a>
             </div>
           </article>
@@ -84,6 +99,7 @@
     </section>
   </main>
 
+  <button class="sfx-toggle" id="sfxToggle" type="button">🔊 الصوت: شغال</button>
   <a class="wa-float" id="floatingWhatsApp" href="https://wa.me/9647840022295" target="_blank" rel="noopener" aria-label="واتساب">WA</a>
 
   <footer>
@@ -93,5 +109,31 @@
   <script src="js/games-data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/sfx.js"></script>
+  <script>
+    (() => {
+      const toggle = document.getElementById("sfxToggle");
+      const syncBtn = () => {
+        if (!toggle || !window.StarSFX) return;
+        toggle.textContent = window.StarSFX.isMuted() ? "🔇 الصوت: مكتوم" : "🔊 الصوت: شغال";
+      };
+      syncBtn();
+      toggle?.addEventListener("click", () => {
+        window.StarSFX?.toggleMute();
+        syncBtn();
+      });
+
+      const box = document.getElementById("featuredGames");
+      const items = (typeof GAMES_CATALOG !== "undefined" ? GAMES_CATALOG : []).slice(0, 6);
+      items.forEach((g) => {
+        const a = document.createElement("a");
+        a.className = "mini-game";
+        a.href = "games.html";
+        a.innerHTML = `<img src="${g.cover}" alt="${g.titleEn}" loading="lazy" /><div class="t">${g.titleAr}</div>`;
+        const img = a.querySelector("img");
+        img.addEventListener("error", () => { img.src = fallbackCoverSvg(g.titleEn); }, { once: true });
+        box?.appendChild(a);
+      });
+    })();
+  </script>
 </body>
 </html>

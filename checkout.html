@@ -86,7 +86,7 @@
           row.innerHTML = `
             <div>
               <strong>${item.titleAr}</strong>
-              <div class="brand-ar">${item.titleEn}</div>
+              <div class="brand-ar">${item.titleEn} • <span class="size-badge">💾 ${item.sizeGB || estimateGameSizeGB(item, item.platform)} GB</span></div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
               <select class="select" style="width:auto;" aria-label="تعديل الجهاز">
